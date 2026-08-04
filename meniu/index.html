@@ -2712,4 +2712,37 @@ nav label.navbtn {
   window.addEventListener('load', desktopSkipHome);
 })();
 </script>
+<script>
+(function(){
+  var BASE = 'Mille Saporri';
+  function updateTitleFromTab(){
+    var radios=document.querySelectorAll('.tabradio');
+    var active=null;
+    radios.forEach(function(r){ if(r.checked) active=r; });
+    if(!active){ document.title=BASE; return; }
+    var id=active.id.replace('tab-','');
+    var sec=document.getElementById(id);
+    var label='';
+    if(sec){
+      var h=sec.querySelector('.section-header h2') || sec.querySelector('h2');
+      if(h) label=h.textContent.trim();
+    }
+    // fallback: nav label text
+    if(!label){
+      var nav=document.querySelector('nav label[for="'+active.id+'"] .navtext');
+      if(nav) label=nav.textContent.replace(/^[^A-Za-zĂÂÎȘȚăâîșț]+/,'').trim();
+    }
+    document.title = label ? (label + ' · ' + BASE) : BASE;
+  }
+  window.addEventListener('load', updateTitleFromTab);
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.classList && e.target.classList.contains('tabradio')){
+      setTimeout(updateTitleFromTab, 20);
+    }
+  });
+  document.querySelectorAll('.home-cat').forEach(function(c){
+    c.addEventListener('click', function(){ setTimeout(updateTitleFromTab, 200); });
+  });
+})();
+</script>
 </body></html>
