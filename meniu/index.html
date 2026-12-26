@@ -540,6 +540,26 @@ nav label.navbtn:hover {
 }
 #popup-overlay.show { display: block; }
 
+/* ── CONCEDIU ── */
+#closed-popup.concediu { z-index: 1001; }
+#popup-overlay.concediu { z-index: 1000; }
+#closed-popup .concediu-ok {
+  width: 100%; border: 0; border-radius: 12px; padding: 13px 16px;
+  background: #C0181A; color: #fff; cursor: pointer;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+}
+.concediu-banda {
+  background: #C0181A; color: #fff; text-align: center;
+  font-family: var(--font-body, sans-serif); font-size: 13px; font-weight: 600; line-height: 1.4;
+  padding: 10px 16px;
+}
+#home-screen > .concediu-banda { position: sticky; top: 0; z-index: 2; }
+.concediu-banda.jos {
+  background: #1A1009; border: 1px solid rgba(212,160,23,.45); border-radius: 12px;
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 140;
+  max-width: 600px; margin: 0 auto; padding: 8px 12px;
+}
+
 .new-circle {
   width: 34px; height: 34px;
   background: #C0181A;
@@ -1465,7 +1485,7 @@ nav label.navbtn:hover {
       <div class="card-prices"><div class="price-item"><span class="price-label">Porție</span><span class="price-weight">350g</span><span class="price-val"><sup>lei</sup>45</span></div></div>
     </div>
 
-  <div class="card" id="p-salata-iceberg" data-tags="veg" data-section="Supe & Salate"><div class="card-name">Salată Iceberg<span class="alg"></span></div><p class="card-ing" data-has-text="1">Salată iceberg, lămâie, oțet balsamic, ulei de măsline</p><div class="prod-badges"><span class="pbadge pbadge-veg">🌿 Vegetarian</span></div><div class="card-prices"><div class="price-item"><span class="price-label">Porție</span><span class="price-weight">200g</span><span class="price-val"><sup>lei</sup>20</span></div></div></div><div class="card" id="p-salata-caprese" data-tags="new veg top" data-section="Supe & Salate"><div class="card-name">Salată Caprese<span class="alg"><span>7</span></span></div><p class="card-ing" data-has-text="1">Burrata, roșii, ceapă, ulei de măsline, oțet balsamic + focaccia</p><div class="prod-badges"><span class="pbadge pbadge-veg">🌿 Vegetarian</span><span class="pbadge pbadge-top">⭐ Recomandat</span></div><div class="card-prices"><div class="price-item"><span class="price-label">Porție</span><span class="price-weight">300/250g</span><span class="price-val"><sup>lei</sup>50</span></div><div class="new-circle"><div class="nc-dot"></div><span class="nc-text">Nou</span></div></div></div></div>
+  <div class="card" id="p-salata-iceberg" data-tags="veg" data-section="Supe & Salate"><div class="card-name">Salată Iceberg<span class="alg"></span></div><p class="card-ing" data-has-text="1">Salată iceberg, lămâie, oțet balsamic, ulei de măsline</p><div class="prod-badges"><span class="pbadge pbadge-veg">🌿 Vegetarian</span></div><div class="card-prices"><div class="price-item"><span class="price-label">Porție</span><span class="price-weight">200g</span><span class="price-val"><sup>lei</sup>20</span></div></div></div><div class="card" id="p-salata-caprese" data-tags="new veg top" data-section="Supe & Salate"><div class="card-name">Salată Caprese<span class="alg"><span>1</span><span>7</span></span></div><p class="card-ing" data-has-text="1">Burrata, roșii, ceapă, ulei de măsline, oțet balsamic + focaccia</p><div class="prod-badges"><span class="pbadge pbadge-veg">🌿 Vegetarian</span><span class="pbadge pbadge-top">⭐ Recomandat</span></div><div class="card-prices"><div class="price-item"><span class="price-label">Porție</span><span class="price-weight">300/250g</span><span class="price-val"><sup>lei</sup>50</span></div><div class="new-circle"><div class="nc-dot"></div><span class="nc-text">Nou</span></div></div></div></div>
 </section>
 
 
@@ -2356,7 +2376,59 @@ nav label.navbtn:hover {
     return h >= 16 && h < 22;
   }
 
+  // ── CONCEDIU ── apare singur 23 dec 2026 – 5 ian 2027 (ora României), apoi dispare singur
+  var CONCEDIU_START = Date.parse('2026-12-23T00:00:00+02:00');
+  var CONCEDIU_STOP  = Date.parse('2027-01-06T00:00:00+02:00');
+  function inConcediu() {
+    var acum = Date.now();
+    return acum >= CONCEDIU_START && acum < CONCEDIU_STOP;
+  }
+
+  function showHoliday() {
+    var text = '🎄 Suntem în concediu până pe 5 ianuarie. Revenim miercuri, 6 ianuarie, la 16:00.';
+    var home = document.getElementById('home-screen');
+    var sus = document.createElement('div');
+    sus.className = 'concediu-banda';
+    sus.textContent = text;
+    home.insertBefore(sus, home.firstChild);
+    var jos = document.createElement('div');
+    jos.className = 'concediu-banda jos';
+    jos.textContent = text;
+    document.body.appendChild(jos);
+    function ridica() {
+      var h = jos.offsetHeight + 28;
+      backBtn.style.bottom = Math.max(80, h) + 'px';
+      document.body.style.paddingBottom = h + 'px';
+    }
+    ridica();
+    window.addEventListener('resize', ridica);
+
+    var ov = document.createElement('div');
+    ov.id = 'popup-overlay'; ov.className = 'show concediu';
+    var pop = document.createElement('div');
+    pop.id = 'closed-popup'; pop.className = 'show concediu';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Suntem în concediu');
+    pop.innerHTML =
+      '<div class="popup-clock">🎄</div>' +
+      '<div class="popup-title">Suntem în concediu</div>' +
+      '<div class="popup-text">Ne găsești din nou miercuri,<br>6 ianuarie, la 16:00.<br>Până atunci, poți răsfoi meniul!</div>' +
+      '<div class="popup-schedule">' +
+        '<div>23 decembrie – 5 ianuarie · Închis</div>' +
+        '<div>Din 6 ianuarie, programul normal:</div>' +
+        '<div>Miercuri – Duminică · 16:00–22:00</div>' +
+      '</div>' +
+      '<button type="button" class="concediu-ok">Văd meniul</button>';
+    document.body.appendChild(ov);
+    document.body.appendChild(pop);
+    function inchide() { pop.remove(); ov.remove(); }
+    ov.addEventListener('click', inchide);
+    pop.querySelector('.concediu-ok').addEventListener('click', inchide);
+  }
+  if (inConcediu()) showHoliday();
+
   function showClosedPopup() {
+    if (inConcediu()) return;
     if (isRestaurantOpen()) return;
     if (document.getElementById('closed-popup')) return;
     var ov = document.createElement('div');
